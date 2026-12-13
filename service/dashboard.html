@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Paplu Dashboard</title>
+<style>
+  :root { --ink:#000; --mute:#666; --line:#000; --faint:#d0d0d0; }
+  * { box-sizing:border-box; border-radius:0; }
+  body { margin:0; background:#fff; color:var(--ink); font:13px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif; }
+  header.top { position:sticky; top:0; z-index:5; background:#fff; border-bottom:2px solid var(--ink);
+               padding:14px 24px; display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+  h1 { font-size:16px; margin:0; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
+  .stats { display:flex; gap:20px; color:var(--mute); text-transform:uppercase; font-size:11px; letter-spacing:.08em; }
+  .stats b { color:var(--ink); font-size:15px; margin-right:4px; font-variant-numeric:tabular-nums; }
+  .spacer { flex:1; }
+  .pool { color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+  button#paplu { border:2px solid var(--ink); padding:9px 18px; font:700 12px inherit; text-transform:uppercase; letter-spacing:.1em;
+               color:#fff; background:var(--ink); cursor:pointer; }
+  button#paplu.on { background:#fff; color:var(--ink); }
+  button#paplu.on::before { content:"\25A0  "; }
+  .pool { display:flex; align-items:center; gap:6px; }
+  button.sq { border:1px solid var(--ink); background:#fff; color:var(--ink); font:700 12px inherit; min-width:28px; height:28px; padding:0 8px; cursor:pointer; text-transform:uppercase; letter-spacing:.06em; }
+  button.sq.on { background:var(--ink); color:#fff; }
+  main { padding:24px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  @media (max-width:1100px) { main { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:640px)  { main { grid-template-columns:1fr; } }
+  .empty { grid-column:1/-1; text-align:center; color:var(--mute); padding:80px 0; text-transform:uppercase; letter-spacing:.1em; font-size:12px; }
+  .card { border:1px solid var(--ink); padding:10px; min-width:0; }
+  .card .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  .card h3 { margin:0; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .badge { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; padding:2px 6px; border:1px solid var(--ink); color:var(--mute); border-color:var(--faint); }
+  .running .badge { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .done .badge { color:var(--ink); border-color:var(--ink); }
+  .error .badge { color:var(--ink); border:1px dashed var(--ink); }
+  .img { width:100%; aspect-ratio:5/2; background:#f2f2f2; border:1px solid var(--faint); overflow:hidden; }
+  .img img { width:100%; height:100%; object-fit:contain; display:block; }
+  input.text { width:100%; margin-top:8px; padding:8px 10px; border:1px solid var(--ink); font:inherit; background:#fff; }
+  input.text:focus { outline:2px solid var(--ink); outline-offset:1px; }
+  .meta { display:flex; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--mute); }
+  .err { font-size:11px; margin-top:4px; font-weight:700; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Text Paplu Dashboard</h1>
+  <div class="stats">
+    <span><b id="n-total">0</b> cards</span><span><b id="n-done">0</b> done</span>
+    <span><b id="n-run">0</b> running</span><span><b id="n-pend">0</b> pending</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="pool"><span id="pool"></span> <button class="sq" id="w-dn" title="Fewer workers">&minus;</button><button class="sq" id="w-up" title="More workers">+</button><button class="sq" id="w-auto">Auto</button></div>
+  <button id="paplu">Turn on Paplu</button>
+</header>
+<main id="grid"><div class="empty" id="empty">No cards yet. Waiting for images…</div></main>
+
+<script>
+const $ = s => document.querySelector(s), grid = $("#grid"), els = new Map();
+const post = (u, b) => fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b)});
+let papluOn = false, autoOn = true;
+
+const wk = b => post("/api/workers", b).then(poll);
+$("#w-dn").onclick = () => wk({delta:-1}); $("#w-up").onclick = () => wk({delta:1}); $("#w-auto").onclick = () => wk({auto:!autoOn});
+$("#paplu").onclick = () => post("/api/paplu", {on:!papluOn}).then(poll);
+
+function make(c) {
+  const d = document.createElement("article");
+  d.innerHTML = `<div class="head"><h3></h3><span class="badge"></span></div>
+    <div class="img"><img alt=""></div>
+    <input class="text" type="text" placeholder="Text, then Enter">
+    <div class="meta"><code></code><span class="src"></span></div><div class="err" hidden></div>`;
+  d.querySelector("h3").textContent = c.title;
+  d.querySelector("img").src = "/img/" + c.id;
+  d.querySelector("code").textContent = "id: " + c.id;
+  const inp = d.querySelector("input");
+  inp.oninput = () => inp.dataset.dirty = "1";
+  inp.onkeydown = async e => {
+    if (e.key !== "Enter" || !inp.value.trim()) return;
+    await post("/api/submit/" + c.id, {text:inp.value}); delete inp.dataset.dirty; poll();
+  };
+  els.set(c.id, d); grid.append(d); return d;
+}
+
+function render(s) {
+  papluOn = s.paplu;
+  const b = $("#paplu"); b.textContent = s.paplu ? "Turn off Paplu" : "Turn on Paplu"; b.classList.toggle("on", s.paplu);
+  const n = s.counts, open = n.pending + n.running + n.error;
+  $("#n-total").textContent = open + n.done; $("#n-done").textContent = n.done;
+  $("#n-run").textContent = n.running; $("#n-pend").textContent = n.pending;
+  autoOn = s.auto; $("#w-auto").classList.toggle("on", s.auto); $("#w-auto").textContent = s.auto ? "Auto on" : "Auto off";
+  $("#pool").textContent = `workers ${s.workers}/${s.max_workers} · ${s.paplu ? s.rate.toFixed(1) + " img/s" : "paplu off"}`;
+  $("#empty").hidden = s.cards.length > 0;
+  $("#empty").textContent = n.done ? "All cards sent." : "No cards yet. Waiting for images…";
+  // server sends only the first N unsent cards; drop DOM cards that left that window (sent or pushed out)
+  const keep = new Set(s.cards.map(c => c.id));
+  for (const [id, el] of els) if (!keep.has(id)) { el.remove(); els.delete(id); }
+  for (const c of s.cards) {
+    const d = els.get(c.id) || make(c), inp = d.querySelector("input");
+    d.className = "card " + c.status;
+    d.querySelector(".badge").textContent = c.status === "done" ? "sent" : c.status;
+    if (document.activeElement !== inp && !inp.dataset.dirty && inp.value !== c.text) inp.value = c.text;
+    d.querySelector(".src").textContent = c.source ? (c.source === "paplu" ? "by Paplu" : "by hand") + (c.sink ? " · sink " + c.sink.split(":")[0] : "") : "";
+    const e = d.querySelector(".err"); e.hidden = !c.error; e.textContent = c.error ? "Paplu failed: " + c.error + " (type it by hand)" : "";
+  }
+}
+
+async function poll() { try { const r = await fetch("/api/state"); if (r.status === 401) return location.reload(); render(await r.json()); } catch (e) { $("#pool").textContent = "runner offline"; } }
+poll(); setInterval(poll, 1000);
+</script>
+</body>
+</html>
