@@ -7,7 +7,7 @@ Claude never learns what Paplu is or how it works. It gets two commands (send fi
 ```
  your Claude chat ──send──▶  exchange/in  ──▶  Paplu service (protected)  ──▶  exchange/out ──watch──▶ your Claude chat
                                                   │  dashboard + workers
-                                                  └─ http://localhost:8765 (password, humans only)
+                                                  └─ http://localhost:1212 (password, humans only)
 ```
 
 ## Requirements
@@ -51,7 +51,7 @@ cd .. && rm -rf Paplu          # Windows: cd ..; Remove-Item -Recurse -Force Pap
 
 ## Use it
 
-1. Open **http://localhost:8765** and sign in with your dashboard password. It starts empty.
+1. Open **http://localhost:1212** and sign in with your dashboard password. It starts empty.
 2. Open a Claude Code chat and ask in plain words. Example:
    > Use /paplu. Take the images in `~/street-photos`, send each to Paplu (name the files with the ID I need back), and as each result comes back, append `id,text` to `results.csv`.
 3. In the dashboard press **Turn on Paplu**. Cards appear as files arrive, get read, and disappear once their text has been sent back. Claude receives each result the moment it is ready.

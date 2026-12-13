@@ -68,5 +68,5 @@ $set = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-Time
 Unregister-ScheduledTask Paplu -Confirm:$false -ErrorAction SilentlyContinue
 Register-ScheduledTask Paplu -Action $a -Trigger (New-ScheduledTaskTrigger -AtStartup) -Settings $set -User paplu -Password $pw | Out-Null
 Start-ScheduledTask Paplu
-Write-Host 'Done. Dashboard: http://localhost:8765 (the password you just set). In Claude: /paplu'
+Write-Host 'Done. Dashboard: http://localhost:1212 (the password you just set). In Claude: /paplu'
 Write-Host 'Now delete this cloned folder: it still holds the readable source.'

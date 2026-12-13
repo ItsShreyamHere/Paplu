@@ -275,7 +275,7 @@ if __name__ == "__main__":
     ap.add_argument("--set-password", metavar="FILE", help="prompt for the dashboard password and store its hash in FILE")
     ap.add_argument("--auth-file", help="file made by --set-password; required unless --no-auth")
     ap.add_argument("--no-auth", action="store_true", help="development only: no dashboard login")
-    ap.add_argument("--port", type=int, default=8765); ap.add_argument("--images"); ap.add_argument("--demo", type=int)
+    ap.add_argument("--port", type=int, default=1212); ap.add_argument("--images"); ap.add_argument("--demo", type=int)
     ap.add_argument("--view", type=int, default=48, help="max cards shown at once");ap.add_argument("--exchange", default=str(Path.home() / "paplu-exchange"), help="shared folder with in/ and out/");ap.add_argument("--sink"); ap.add_argument("--adapter", default="paplu_adapter")
     ap.add_argument("--max-workers", type=int, default=min(8, (os.cpu_count() or 2) * 2))
     ap.add_argument("--stall", type=int, default=300, help="seconds before a card stuck running is re-queued"); ap.add_argument("--window", type=float, default=10, help="autoscaler measurement window, seconds")

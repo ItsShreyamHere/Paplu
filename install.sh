@@ -70,5 +70,5 @@ WantedBy=multi-user.target
 UNIT
   systemctl daemon-reload; systemctl enable --now paplu
 fi
-echo "Done. Dashboard: http://localhost:8765 (password you just set). In Claude: /paplu"
+echo "Done. Dashboard: http://localhost:1212 (password you just set). In Claude: /paplu"
 echo "Now delete this cloned folder: it still holds the readable source."
