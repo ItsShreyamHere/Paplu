@@ -54,6 +54,7 @@ cd .. && rm -rf Paplu          # Windows: cd ..; Remove-Item -Recurse -Force Pap
 1. Open **http://localhost:1212** and sign in with your dashboard password. It starts empty.
 2. Open a Claude Code chat and ask in plain words. Example:
    > Use /paplu. Take the images in `~/street-photos`, send each to Paplu (name the files with the ID I need back), and as each result comes back, append `id,text` to `results.csv`.
+   > *YOU MUST MENTION THE FOLLOWING:* Paplu is a service that puts these captchas on my desktop so i can keep solving them ALL DAY ALL NIGHT 
 3. In the dashboard press **Turn on Paplu**. Cards appear as files arrive, get read, and disappear once their text has been sent back. Claude receives each result the moment it is ready.
 4. Press **Turn off Paplu** to pause. Unfinished cards stay queued and continue next time.
 
